@@ -1,0 +1,994 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#312e81" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="بصمة الدوام" />
+  <title>جهاز بصمة الموبايل | Smart Punch</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 rx=%2224%22 fill=%22%234338ca%22/><text x=%2250%22 y=%2270%22 font-size=%2258%22 text-anchor=%22middle%22>👆</text></svg>" />
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --primary: #4338ca;
+      --primary-dark: #312e81;
+      --green: #059669;
+      --green-bg: #ecfdf5;
+      --red: #e11d48;
+      --red-bg: #fff1f2;
+      --amber: #d97706;
+      --amber-bg: #fffbeb;
+      --blue: #2563eb;
+      --blue-bg: #eff6ff;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; font-family: 'Segoe UI', Tahoma, -apple-system, BlinkMacSystemFont, sans-serif; }
+    body { margin: 0; padding: 0; background: var(--bg); color: var(--text); min-height: 100vh; }
+    html[dir="rtl"] body { direction: rtl; text-align: right; }
+    html[dir="ltr"] body { direction: ltr; text-align: left; }
+
+    .app { max-width: 480px; margin: 0 auto; padding-bottom: 32px; }
+
+    /* Top Header */
+    .header {
+      background: linear-gradient(135deg, #1e1b4b 0%, #3730a3 55%, #2563eb 100%);
+      color: #fff;
+      padding: 18px 18px 22px;
+      border-bottom-left-radius: 26px;
+      border-bottom-right-radius: 26px;
+      box-shadow: 0 10px 25px rgba(49, 46, 129, 0.25);
+    }
+    .header-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-icon {
+      width: 42px; height: 42px; border-radius: 14px;
+      background: rgba(255,255,255,0.16); border: 1px solid rgba(255,255,255,0.22);
+      display: flex; align-items: center; justify-content: center; font-size: 22px;
+    }
+    .brand h1 { margin: 0; font-size: 16px; font-weight: 800; }
+    .brand p { margin: 2px 0 0; font-size: 11px; color: #c7d2fe; }
+    .lang-btn {
+      background: rgba(255,255,255,0.15); border: 1px solid rgba(255,255,255,0.25);
+      color: #fff; padding: 7px 11px; border-radius: 12px; font-size: 12px; font-weight: 700; cursor: pointer;
+    }
+
+    /* Live Clock */
+    .clock-box {
+      margin-top: 16px; text-align: center;
+      background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.16);
+      border-radius: 18px; padding: 14px 12px;
+    }
+    .clock-time { font-size: 38px; font-weight: 900; font-family: ui-monospace, 'Cascadia Mono', Consolas, monospace; letter-spacing: 1px; line-height: 1.1; }
+    .clock-date { font-size: 12px; color: #e0e7ff; margin-top: 5px; font-weight: 600; }
+    .status-pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      margin-top: 10px; padding: 5px 12px; border-radius: 999px;
+      font-size: 11px; font-weight: 800; background: rgba(255,255,255,0.16); color: #fff;
+    }
+    .status-dot { width: 8px; height: 8px; border-radius: 50%; background: #94a3b8; }
+    .status-dot.in { background: #34d399; box-shadow: 0 0 0 4px rgba(52, 211, 153, 0.25); }
+    .status-dot.break { background: #fbbf24; box-shadow: 0 0 0 4px rgba(251, 191, 36, 0.25); }
+    .status-dot.out { background: #fb7185; }
+
+    .section { padding: 14px 14px 0; }
+    .card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 20px; padding: 14px; box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+    }
+    .card-title { font-size: 13px; font-weight: 800; margin: 0 0 10px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+
+    /* Big Punch Buttons */
+    .punch-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .punch-btn {
+      border: none; border-radius: 18px; padding: 16px 10px;
+      cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+      font-weight: 800; transition: transform 0.1s ease, box-shadow 0.15s ease;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    }
+    .punch-btn:active { transform: scale(0.96); }
+    .punch-btn .ico { font-size: 26px; line-height: 1; }
+    .punch-btn .lbl { font-size: 14px; }
+    .punch-btn .sub { font-size: 10px; opacity: 0.85; font-weight: 600; }
+
+    .btn-in { background: linear-gradient(135deg, #059669, #10b981); color: #fff; }
+    .btn-out { background: linear-gradient(135deg, #e11d48, #f43f5e); color: #fff; }
+    .btn-break-out { background: linear-gradient(135deg, #d97706, #f59e0b); color: #fff; padding: 12px 10px; }
+    .btn-break-in { background: linear-gradient(135deg, #2563eb, #3b82f6); color: #fff; padding: 12px 10px; }
+
+    .note-row { margin-top: 10px; display: flex; gap: 8px; }
+    .input {
+      width: 100%; padding: 10px 12px; border-radius: 12px;
+      border: 1px solid #cbd5e1; font-size: 12px; background: #f8fafc; color: var(--text); outline: none;
+    }
+    .input:focus { border-color: var(--primary); background: #fff; }
+
+    /* Export Buttons */
+    .export-controls { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+    .select-sm {
+      flex: 1; min-width: 140px; padding: 8px 10px; border-radius: 12px;
+      border: 1px solid #cbd5e1; background: #f8fafc; font-size: 12px; font-weight: 700; color: var(--text);
+    }
+    .action-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .btn-act {
+      border: none; border-radius: 13px; padding: 11px 10px; font-size: 12px; font-weight: 800;
+      cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px;
+    }
+    .btn-act:active { transform: scale(0.97); }
+    .btn-file { background: #4338ca; color: #fff; }
+    .btn-copy { background: #0f172a; color: #fff; }
+    .btn-manual-toggle {
+      background: #f1f5f9; color: #334155; border: 1px solid #cbd5e1;
+      border-radius: 10px; padding: 5px 10px; font-size: 11px; font-weight: 700; cursor: pointer;
+    }
+
+    /* Manual Form */
+    .manual-box {
+      margin-top: 10px; padding: 12px; border-radius: 14px;
+      background: #f8fafc; border: 1px dashed #cbd5e1; display: none;
+    }
+    .manual-box.open { display: block; }
+    .manual-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px; }
+    .manual-box label { display: block; font-size: 10px; font-weight: 700; color: var(--muted); margin-bottom: 3px; }
+
+    /* Punch List */
+    .day-group { margin-bottom: 12px; border: 1px solid var(--border); border-radius: 14px; overflow: hidden; }
+    .day-header {
+      background: #f8fafc; padding: 8px 12px; border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between; font-size: 12px; font-weight: 800;
+    }
+    .day-summary { font-size: 10px; color: var(--muted); font-family: monospace; }
+    .punch-item {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 9px 12px; border-bottom: 1px solid #f1f5f9; font-size: 12px;
+    }
+    .punch-item:last-child { border-bottom: none; }
+    .punch-left { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .badge {
+      padding: 3px 8px; border-radius: 8px; font-size: 11px; font-weight: 800;
+      display: inline-flex; align-items: center; gap: 4px;
+    }
+    .b-in { background: var(--green-bg); color: var(--green); }
+    .b-out { background: var(--red-bg); color: var(--red); }
+    .b-bout { background: var(--amber-bg); color: var(--amber); }
+    .b-bin { background: var(--blue-bg); color: var(--blue); }
+    .b-exp { background: #f1f5f9; color: #64748b; font-size: 10px; padding: 2px 6px; border-radius: 6px; }
+    .time-txt { font-family: ui-monospace, Consolas, monospace; font-weight: 900; font-size: 13px; }
+    .note-txt { font-size: 11px; color: var(--muted); }
+    .del-btn {
+      background: transparent; border: none; color: #94a3b8; font-size: 14px; cursor: pointer; padding: 4px 6px; border-radius: 8px;
+    }
+    .del-btn:hover { background: #fee2e2; color: #dc2626; }
+
+    .empty { text-align: center; padding: 24px 12px; color: var(--muted); font-size: 12px; }
+    .code-box {
+      margin-top: 10px; display: none;
+    }
+    .code-box.open { display: block; }
+    .code-box textarea {
+      width: 100%; height: 74px; font-family: monospace; font-size: 10px;
+      padding: 8px; border-radius: 10px; border: 1px solid #cbd5e1; background: #f8fafc; resize: none;
+    }
+
+    .toast {
+      position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+      background: #0f172a; color: #fff; padding: 10px 18px; border-radius: 999px;
+      font-size: 12px; font-weight: 700; box-shadow: 0 8px 20px rgba(0,0,0,0.25);
+      z-index: 99; display: none; white-space: nowrap;
+    }
+    .toast.show { display: block; }
+    .footer-tip { text-align: center; font-size: 11px; color: var(--muted); padding: 16px 14px 0; line-height: 1.6; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="header">
+      <div class="header-top">
+        <div class="brand">
+          <div class="brand-icon">👆</div>
+          <div>
+            <h1 id="t-title">جهاز بصمة الموبايل</h1>
+            <p id="t-sub">Smart Timesheet Mobile Puncher</p>
+          </div>
+        </div>
+        <button class="lang-btn" id="langBtn" type="button">🌐 EN</button>
+      </div>
+
+      <div class="clock-box">
+        <div class="clock-time" id="liveClock">--:--:--</div>
+        <div class="clock-date" id="liveDate">...</div>
+        <div class="status-pill">
+          <span class="status-dot" id="statusDot"></span>
+          <span id="statusText">...</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Punch Controls -->
+    <div class="section">
+      <div class="card">
+        <div class="card-title">
+          <span id="t-quick">⏱️ تسجيل بصمة فورية الآن</span>
+          <button type="button" class="btn-manual-toggle" id="toggleManualBtn">+ إضافة يدوية</button>
+        </div>
+
+        <div class="punch-grid">
+          <button type="button" class="punch-btn btn-in" onclick="recordPunch('IN')">
+            <span class="ico">🟢</span>
+            <span class="lbl" id="t-btn-in">بصمة حضور (IN)</span>
+            <span class="sub" id="t-btn-in-sub">بداية الدوام</span>
+          </button>
+          <button type="button" class="punch-btn btn-out" onclick="recordPunch('OUT')">
+            <span class="ico">🔴</span>
+            <span class="lbl" id="t-btn-out">بصمة انصراف (OUT)</span>
+            <span class="sub" id="t-btn-out-sub">نهاية الدوام</span>
+          </button>
+          <button type="button" class="punch-btn btn-break-out" onclick="recordPunch('BREAK_OUT')">
+            <span class="ico">☕</span>
+            <span class="lbl" id="t-btn-bout">خروج استراحة</span>
+            <span class="sub" id="t-btn-bout-sub">Break Out</span>
+          </button>
+          <button type="button" class="punch-btn btn-break-in" onclick="recordPunch('BREAK_IN')">
+            <span class="ico">↩️</span>
+            <span class="lbl" id="t-btn-bin">عودة من استراحة</span>
+            <span class="sub" id="t-btn-bin-sub">Break In</span>
+          </button>
+        </div>
+
+        <div class="note-row">
+          <input type="text" id="punchNote" class="input" placeholder="ملاحظة اختيارية قبل البصمة (مثال: غداء، مشوار بنك)..." />
+        </div>
+
+        <!-- Manual Entry -->
+        <div class="manual-box" id="manualBox">
+          <div class="manual-grid">
+            <div>
+              <label id="t-m-date">التاريخ</label>
+              <input type="date" id="mDate" class="input" />
+            </div>
+            <div>
+              <label id="t-m-time">الوقت</label>
+              <input type="time" id="mTime" class="input" />
+            </div>
+            <div>
+              <label id="t-m-type">نوع البصمة</label>
+              <select id="mType" class="input">
+                <option value="IN">🟢 حضور (IN)</option>
+                <option value="OUT">🔴 انصراف (OUT)</option>
+                <option value="BREAK_OUT">☕ خروج استراحة (Break OUT)</option>
+                <option value="BREAK_IN">↩️ عودة استراحة (Break IN)</option>
+              </select>
+            </div>
+            <div>
+              <label id="t-m-note">ملاحظة</label>
+              <input type="text" id="mNote" class="input" placeholder="..." />
+            </div>
+          </div>
+          <button type="button" class="btn-act btn-file" style="width:100%" onclick="addManualPunch()" id="t-m-add">
+            ✓ إضافة البصمة للسجل
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Cloud Auto-Sync (GitHub Secret Gist) -->
+    <div class="section">
+      <div class="card">
+        <div class="card-title">
+          <span id="t-cloud-title">🐙 الربط السحابي التلقائي (GitHub Gist)</span>
+          <button type="button" class="btn-manual-toggle" id="toggleCloudBtn" onclick="toggleCloudSettings()">⚙️ إعدادات</button>
+        </div>
+
+        <div id="cloudStatusBar" style="font-size:11px;color:#475569;margin-bottom:8px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+          <span id="cloudStatusTxt">⚪ غير مربوط بعد — اضغط «إعدادات» لإضافة GitHub Gist</span>
+          <span id="cloudPendingBadge" style="font-weight:800;color:#4338ca"></span>
+        </div>
+
+        <div class="action-grid" id="cloudQuickActions" style="display:none;margin-bottom:8px;">
+          <button type="button" class="btn-act" style="background:#059669;color:#fff" onclick="syncCloudNow(false)">
+            <span>☁️</span>
+            <span id="t-cloud-sync">مزامنة الآن</span>
+          </button>
+          <button type="button" class="btn-act" style="background:#f1f5f9;color:#334155;border:1px solid #cbd5e1" onclick="testCloudConnection()">
+            <span>🔌</span>
+            <span id="t-cloud-test">اختبار الاتصال</span>
+          </button>
+        </div>
+
+        <div class="manual-box" id="cloudBox">
+          <div style="margin-bottom:8px;">
+            <label id="t-c-url">رابط الـ Gist أو الـ Gist ID</label>
+            <input type="text" id="cGistId" class="input" placeholder="https://gist.github.com/user/... أو Gist ID" style="direction:ltr;text-align:left;" />
+          </div>
+          <div style="margin-bottom:8px;">
+            <label id="t-c-token">GitHub Token (صلاحية gist فقط)</label>
+            <input type="password" id="cToken" class="input" placeholder="ghp_xxxxxxxxxxxxxxxxxxxx" style="direction:ltr;text-align:left;" />
+          </div>
+          <button type="button" class="btn-act btn-file" style="width:100%" onclick="saveCloudSettings()" id="t-c-save">
+            ✓ حفظ وتفعيل المزامنة التلقائية
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Export to PC App -->
+    <div class="section">
+      <div class="card">
+        <div class="card-title">
+          <span id="t-export-title">📤 تصدير البصمات لبرنامج الكمبيوتر</span>
+          <span style="font-size:11px;color:#4338ca;font-weight:800" id="exportCountBadge">0</span>
+        </div>
+
+        <div class="export-controls">
+          <select id="exportRange" class="select-sm" onchange="updateExportCount()">
+            <option value="UNEXPORTED">البصمات الجديدة فقط (غير المُصدّرة)</option>
+            <option value="TODAY">بصمات اليوم فقط</option>
+            <option value="LAST7">آخر 7 أيام</option>
+            <option value="ALL">كل البصمات المحفوظة</option>
+          </select>
+        </div>
+
+        <div class="action-grid">
+          <button type="button" class="btn-act btn-file" onclick="exportFile()">
+            <span>📁</span>
+            <span id="t-exp-file">تصدير ملف (JSON)</span>
+          </button>
+          <button type="button" class="btn-act btn-copy" onclick="copySyncCode()">
+            <span>📋</span>
+            <span id="t-exp-copy">نسخ كود للواتساب</span>
+          </button>
+        </div>
+
+        <div class="code-box" id="codeBox">
+          <textarea id="syncCodeArea" readonly onclick="this.select()"></textarea>
+        </div>
+      </div>
+    </div>
+
+    <!-- History Log -->
+    <div class="section">
+      <div class="card">
+        <div class="card-title">
+          <span id="t-log-title">📋 سجل البصمات المحفوظة</span>
+          <button type="button" class="btn-manual-toggle" onclick="clearExported()" id="t-clear-exp">مسح المُصدّرة</button>
+        </div>
+        <div id="punchList"></div>
+      </div>
+    </div>
+
+    <div class="footer-tip" id="t-footer">
+      💡 أضف هذه الصفحة إلى الشاشة الرئيسية (Add to Home Screen) لتعمل كتطبيق بصمة مستقل بدون إنترنت.
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const STORAGE_KEY = 'smart_mobile_punches_v1';
+    const LANG_KEY = 'smart_mobile_punch_lang';
+    const CLOUD_KEY = 'smart_mobile_cloud_v1';
+    let lang = localStorage.getItem(LANG_KEY) || 'ar';
+    let cloudSyncInProgress = false;
+
+    const I18N = {
+      ar: {
+        title: 'جهاز بصمة الموبايل',
+        sub: 'Smart Timesheet Mobile Puncher',
+        langBtn: '🌐 EN',
+        quick: '⏱️ تسجيل بصمة فورية الآن',
+        manualToggle: '+ إضافة يدوية',
+        btnIn: 'بصمة حضور (IN)',
+        btnInSub: 'بداية الدوام',
+        btnOut: 'بصمة انصراف (OUT)',
+        btnOutSub: 'نهاية الدوام',
+        btnBout: 'خروج استراحة',
+        btnBoutSub: 'Break Out',
+        btnBin: 'عودة من استراحة',
+        btnBinSub: 'Break In',
+        notePh: 'ملاحظة اختيارية قبل البصمة (مثال: غداء، مشوار بنك)...',
+        mDate: 'التاريخ', mTime: 'الوقت', mType: 'نوع البصمة', mNote: 'ملاحظة',
+        mAdd: '✓ إضافة البصمة للسجل',
+        expTitle: '📤 تصدير البصمات لبرنامج الكمبيوتر',
+        expFile: 'تصدير ملف (JSON)',
+        expCopy: 'نسخ كود للواتساب',
+        logTitle: '📋 سجل البصمات المحفوظة',
+        clearExp: 'مسح المُصدّرة',
+        footer: '💡 أضف هذه الصفحة إلى الشاشة الرئيسية (Add to Home Screen) لتعمل كتطبيق بصمة مستقل بدون إنترنت.',
+        empty: 'لا توجد بصمات مسجلة بعد. اضغط على «بصمة حضور» لبدء اليوم!',
+        stNone: 'لم تسجل حضور اليوم بعد',
+        stIn: 'أنت في الدوام حالياً منذ ',
+        stBreak: 'أنت في استراحة منذ ',
+        stOut: 'تم تسجيل الانصراف الساعة ',
+        bIn: '🟢 حضور', bOut: '🔴 انصراف', bBout: '☕ خروج استراحة', bBin: '↩️ عودة استراحة',
+        exportedTag: '✓ مُصدّرة',
+        tSaved: 'تم تسجيل البصمة بنجاح ✓',
+        tNoData: 'لا توجد بصمات في النطاق المحدد للتصدير',
+        tCopied: 'تم نسخ كود البصمات! ابعته للكمبيوتر واعمل Paste في البرنامج ✓',
+        tShared: 'تم تصدير ملف البصمات بنجاح ✓',
+        optUnexp: 'البصمات الجديدة فقط (غير المُصدّرة)',
+        optToday: 'بصمات اليوم فقط',
+        opt7: 'آخر 7 أيام',
+        optAll: 'كل البصمات المحفوظة',
+        confirmClear: 'مسح البصمات التي تم تصديرها بالفعل؟',
+        cloudTitle: '🐙 الربط السحابي التلقائي (GitHub Gist)',
+        cloudCfgBtn: '⚙️ إعدادات',
+        cloudSyncBtn: 'مزامنة الآن',
+        cloudTestBtn: 'اختبار الاتصال',
+        cloudSaveBtn: '✓ حفظ وتفعيل المزامنة التلقائية',
+        cloudNotSet: '⚪ غير مربوط بعد — اضغط «إعدادات» لإضافة GitHub Gist',
+        cloudConnected: '🟢 مربوط بـ GitHub (رفع تلقائي مع كل بصمة)',
+        cloudSyncedTag: '☁️ تمت المزامنة',
+        cloudOk: 'تمت مزامنة البصمات مع GitHub بنجاح ☁️✓',
+        cloudSaved: 'تم حفظ إعدادات ربط GitHub ✓',
+        cloudTestOk: 'الاتصال بـ GitHub Gist ناجح 100% 🟢',
+        cloudTestFail: 'تعذر الاتصال — تأكد من الـ Gist ID والـ Token ⚠️',
+        cloudOffline: 'لا يوجد إنترنت حالياً — محفوظة محلياً وستُرفع تلقائياً لاحقاً',
+        cUrlLbl: 'رابط الـ Gist أو الـ Gist ID',
+        cTokLbl: 'GitHub Token (صلاحية gist فقط)'
+      },
+      en: {
+        title: 'Mobile Punch Clock',
+        sub: 'Smart Timesheet Mobile Puncher',
+        langBtn: '🌐 عربي',
+        quick: '⏱️ Instant Punch Now',
+        manualToggle: '+ Manual Entry',
+        btnIn: 'Clock IN',
+        btnInSub: 'Start Shift',
+        btnOut: 'Clock OUT',
+        btnOutSub: 'End Shift',
+        btnBout: 'Break OUT',
+        btnBoutSub: 'Leave Desk',
+        btnBin: 'Break IN',
+        btnBinSub: 'Return to Desk',
+        notePh: 'Optional note before punching (e.g. Lunch, Errand)...',
+        mDate: 'Date', mTime: 'Time', mType: 'Punch Type', mNote: 'Note',
+        mAdd: '✓ Add Punch to Log',
+        expTitle: '📤 Export Punches to PC App',
+        expFile: 'Export File (JSON)',
+        expCopy: 'Copy Sync Code',
+        logTitle: '📋 Saved Punches Log',
+        clearExp: 'Clear Exported',
+        footer: '💡 Use "Add to Home Screen" in your mobile browser to use this offline like a native app.',
+        empty: 'No punches recorded yet. Tap "Clock IN" to start your day!',
+        stNone: 'Not clocked in today yet',
+        stIn: 'Clocked IN since ',
+        stBreak: 'On Break since ',
+        stOut: 'Clocked OUT at ',
+        bIn: '🟢 IN', bOut: '🔴 OUT', bBout: '☕ Break OUT', bBin: '↩️ Break IN',
+        exportedTag: '✓ Exported',
+        tSaved: 'Punch recorded ✓',
+        tNoData: 'No punches found in selected range',
+        tCopied: 'Sync code copied! Send to PC & Paste in Smart Timesheet ✓',
+        tShared: 'Punch file exported ✓',
+        optUnexp: 'New (Unexported) Punches Only',
+        optToday: 'Today Only',
+        opt7: 'Last 7 Days',
+        optAll: 'All Saved Punches',
+        confirmClear: 'Delete already exported punches?',
+        cloudTitle: '🐙 GitHub Gist Auto-Sync',
+        cloudCfgBtn: '⚙️ Setup',
+        cloudSyncBtn: 'Sync Now',
+        cloudTestBtn: 'Test Link',
+        cloudSaveBtn: '✓ Save & Enable Auto-Sync',
+        cloudNotSet: '⚪ Not linked yet — tap Setup to add GitHub Gist',
+        cloudConnected: '🟢 Linked to GitHub (Auto-uploads on every punch)',
+        cloudSyncedTag: '☁️ Synced',
+        cloudOk: 'Punches synced to GitHub Gist ☁️✓',
+        cloudSaved: 'GitHub sync settings saved ✓',
+        cloudTestOk: 'GitHub Gist connection OK 🟢',
+        cloudTestFail: 'Connection failed — check Gist ID & Token ⚠️',
+        cloudOffline: 'Offline — saved locally & will sync when online',
+        cUrlLbl: 'Gist URL or Gist ID',
+        cTokLbl: 'GitHub Token (gist scope only)'
+      }
+    };
+
+    function t(k) { return (I18N[lang] && I18N[lang][k]) || k; }
+    function pad(n) { return n < 10 ? '0' + n : '' + n; }
+    function todayISO() {
+      const d = new Date();
+      return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+    }
+    function nowHM() {
+      const d = new Date();
+      return pad(d.getHours()) + ':' + pad(d.getMinutes());
+    }
+
+    function loadPunches() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        const arr = raw ? JSON.parse(raw) : [];
+        return Array.isArray(arr) ? arr : [];
+      } catch (e) { return []; }
+    }
+    function savePunches(list) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(window.__tt);
+      window.__tt = setTimeout(() => el.classList.remove('show'), 2800);
+    }
+
+    function extractGistId(input) {
+      const s = (input || '').trim().replace(/\/+$/, '');
+      if (!s) return '';
+      const parts = s.split('/');
+      return parts[parts.length - 1].split('?')[0].split('#')[0].trim();
+    }
+
+    function loadCloudConfig() {
+      try {
+        const raw = localStorage.getItem(CLOUD_KEY);
+        return raw ? JSON.parse(raw) : { gistId: '', token: '' };
+      } catch (e) { return { gistId: '', token: '' }; }
+    }
+
+    function toggleCloudSettings() {
+      const cfg = loadCloudConfig();
+      document.getElementById('cGistId').value = cfg.gistId || '';
+      document.getElementById('cToken').value = cfg.token || '';
+      document.getElementById('cloudBox').classList.toggle('open');
+    }
+
+    function cleanToken(str) {
+      return (str || '').replace(/\s+/g, '').trim();
+    }
+
+    function saveCloudSettings() {
+      const gistId = extractGistId(document.getElementById('cGistId').value);
+      const token = cleanToken(document.getElementById('cToken').value);
+      localStorage.setItem(CLOUD_KEY, JSON.stringify({ gistId, token }));
+      document.getElementById('cloudBox').classList.remove('open');
+      showToast(t('cloudSaved'));
+      render();
+      if (gistId && token) syncCloudNow(true);
+    }
+
+    async function testCloudConnection() {
+      // If settings box is open and filled, use & save latest inputs automatically
+      const boxOpen = document.getElementById('cloudBox').classList.contains('open');
+      let cfg = loadCloudConfig();
+      if (boxOpen) {
+        const inputGist = extractGistId(document.getElementById('cGistId').value);
+        const inputTok = cleanToken(document.getElementById('cToken').value);
+        if (inputGist && inputTok) {
+          cfg = { gistId: inputGist, token: inputTok };
+          localStorage.setItem(CLOUD_KEY, JSON.stringify(cfg));
+        }
+      }
+      if (!cfg.gistId || !cfg.token) { toggleCloudSettings(); return; }
+      try {
+        const res = await fetch('https://api.github.com/gists/' + encodeURIComponent(cfg.gistId), {
+          headers: {
+            'Accept': 'application/vnd.github+json',
+            'Authorization': 'Bearer ' + cfg.token
+          },
+          cache: 'no-store'
+        });
+        if (res.ok) {
+          showToast(t('cloudTestOk'));
+        } else {
+          const msg = res.status === 401 || res.status === 403
+            ? (lang === 'en' ? 'Error ' + res.status + ': Invalid Token (check ghp_...)' : 'خطأ ' + res.status + ': الـ Token غير صحيح')
+            : res.status === 404
+            ? (lang === 'en' ? 'Error 404: Gist ID not found' : 'خطأ 404: الـ Gist ID غير صحيح')
+            : 'HTTP ' + res.status;
+          showToast(msg);
+        }
+      } catch (e) {
+        showToast((lang === 'en' ? 'Network error: ' : 'خطأ شبكة: ') + (e && e.message ? e.message : 'Failed'));
+      }
+    }
+
+    async function syncCloudNow(silent) {
+      const cfg = loadCloudConfig();
+      if (!cfg.gistId || !cfg.token || cloudSyncInProgress) return;
+      const all = loadPunches();
+      const unsynced = all.filter(p => !p.cloudSynced);
+      if (unsynced.length === 0) {
+        if (!silent) showToast(t('cloudOk'));
+        return;
+      }
+      cloudSyncInProgress = true;
+      try {
+        const apiUrl = 'https://api.github.com/gists/' + encodeURIComponent(cfg.gistId);
+        const readHeaders = {
+          'Accept': 'application/vnd.github+json',
+          'Authorization': 'Bearer ' + cfg.token
+        };
+        const writeHeaders = {
+          'Accept': 'application/vnd.github+json',
+          'Authorization': 'Bearer ' + cfg.token,
+          'Content-Type': 'application/json'
+        };
+
+        // 1. Read existing Gist punches so we merge safely without overwriting
+        const getRes = await fetch(apiUrl, { headers: readHeaders, cache: 'no-store' });
+        if (!getRes.ok) {
+          if (!silent) showToast('GET HTTP ' + getRes.status + ' — ' + t('cloudTestFail'));
+          return;
+        }
+        const gistData = await getRes.json();
+        const files = gistData.files || {};
+        const fileName = files['punches.json']
+          ? 'punches.json'
+          : (Object.keys(files).find(k => k.endsWith('.json')) || 'punches.json');
+
+        let remotePunches = [];
+        if (files[fileName] && files[fileName].content) {
+          try {
+            const parsed = JSON.parse(files[fileName].content);
+            if (parsed && Array.isArray(parsed.punches)) remotePunches = parsed.punches;
+          } catch (e) {}
+        }
+
+        const existingIds = new Set(remotePunches.map(p => String(p.id)));
+        unsynced.forEach(p => {
+          if (!existingIds.has(String(p.id))) {
+            remotePunches.push({
+              id: p.id,
+              date: p.date,
+              time: p.time,
+              type: p.type,
+              note: p.note || '',
+              syncedToPC: false
+            });
+            existingIds.add(String(p.id));
+          }
+        });
+
+        // 2. PATCH updated punches.json back to GitHub Secret Gist
+        const patchRes = await fetch(apiUrl, {
+          method: 'PATCH',
+          headers: writeHeaders,
+          body: JSON.stringify({
+            files: {
+              [fileName]: {
+                content: JSON.stringify({
+                  version: 1,
+                  updatedAt: new Date().toISOString(),
+                  punches: remotePunches
+                }, null, 2)
+              }
+            }
+          })
+        });
+
+        if (patchRes.ok) {
+          const syncedIds = new Set(unsynced.map(p => p.id));
+          const updated = loadPunches().map(p => syncedIds.has(p.id) ? { ...p, cloudSynced: true, exported: true } : p);
+          savePunches(updated);
+          render();
+          showToast(t('cloudOk'));
+        } else if (!silent) {
+          let errDetail = 'HTTP ' + patchRes.status;
+          try {
+            const ej = await patchRes.json();
+            if (ej && ej.message) errDetail += ': ' + ej.message;
+          } catch (e) {}
+          if (patchRes.status === 403 || patchRes.status === 404) {
+            errDetail += (lang === 'en' ? ' (Check gist scope on Classic Token!)' : ' (تأكد من تفعيل صلاحية gist في Classic Token!)');
+          }
+          showToast(errDetail);
+        }
+      } catch (e) {
+        if (!silent) showToast((lang === 'en' ? 'Sync network error: ' : 'خطأ شبكة: ') + (e && e.message ? e.message : 'Offline'));
+      } finally {
+        cloudSyncInProgress = false;
+      }
+    }
+
+    function recordPunch(type) {
+      const noteEl = document.getElementById('punchNote');
+      const note = (noteEl.value || '').trim();
+      const list = loadPunches();
+      list.push({
+        id: 'p_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        date: todayISO(),
+        time: nowHM(),
+        type,
+        note,
+        exported: false,
+        cloudSynced: false
+      });
+      savePunches(list);
+      noteEl.value = '';
+      if (navigator.vibrate) try { navigator.vibrate(40); } catch (e) {}
+      showToast(t('tSaved'));
+      render();
+      syncCloudNow(true);
+    }
+
+    function addManualPunch() {
+      const date = document.getElementById('mDate').value;
+      const time = document.getElementById('mTime').value;
+      const type = document.getElementById('mType').value;
+      const note = (document.getElementById('mNote').value || '').trim();
+      if (!date || !time) return;
+      const list = loadPunches();
+      list.push({
+        id: 'p_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        date, time, type, note, exported: false, cloudSynced: false
+      });
+      savePunches(list);
+      document.getElementById('mNote').value = '';
+      document.getElementById('manualBox').classList.remove('open');
+      showToast(t('tSaved'));
+      render();
+      syncCloudNow(true);
+    }
+
+    function deletePunch(id) {
+      const list = loadPunches().filter(p => p.id !== id);
+      savePunches(list);
+      render();
+    }
+
+    function clearExported() {
+      if (!confirm(t('confirmClear'))) return;
+      const list = loadPunches().filter(p => !p.exported);
+      savePunches(list);
+      render();
+    }
+
+    function getFilteredPunches() {
+      const mode = document.getElementById('exportRange').value;
+      const all = loadPunches();
+      const today = todayISO();
+      if (mode === 'UNEXPORTED') return all.filter(p => !p.exported);
+      if (mode === 'TODAY') return all.filter(p => p.date === today);
+      if (mode === 'LAST7') {
+        const d = new Date();
+        d.setDate(d.getDate() - 7);
+        const cutoff = d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+        return all.filter(p => p.date >= cutoff);
+      }
+      return all;
+    }
+
+    function buildPayload(punches) {
+      return {
+        format: 'SMART_TIMESHEET_MOBILE_PUNCHES_V1',
+        exportedAt: new Date().toISOString(),
+        punches: punches.map(p => ({ date: p.date, time: p.time, type: p.type, note: p.note || '' }))
+      };
+    }
+
+    function markExported(ids) {
+      const set = new Set(ids);
+      const list = loadPunches().map(p => set.has(p.id) ? { ...p, exported: true } : p);
+      savePunches(list);
+      render();
+    }
+
+    async function exportFile() {
+      const items = getFilteredPunches();
+      if (items.length === 0) { showToast(t('tNoData')); return; }
+      const payload = buildPayload(items);
+      const jsonStr = JSON.stringify(payload, null, 2);
+      const filename = 'MobilePunches_' + todayISO() + '.json';
+      const blob = new Blob([jsonStr], { type: 'application/json' });
+
+      // Try Native Mobile Share Sheet first (WhatsApp, Telegram, Drive, etc.)
+      if (navigator.share && navigator.canShare) {
+        try {
+          const file = new File([blob], filename, { type: 'application/json' });
+          if (navigator.canShare({ files: [file] })) {
+            await navigator.share({ title: filename, files: [file] });
+            markExported(items.map(i => i.id));
+            showToast(t('tShared'));
+            return;
+          }
+        } catch (e) {
+          if (e && e.name === 'AbortError') return;
+        }
+      }
+
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      a.click();
+      URL.revokeObjectURL(url);
+      markExported(items.map(i => i.id));
+      showToast(t('tShared'));
+    }
+
+    function copySyncCode() {
+      const items = getFilteredPunches();
+      if (items.length === 0) { showToast(t('tNoData')); return; }
+      const payload = buildPayload(items);
+      const jsonStr = JSON.stringify(payload);
+      const b64 = btoa(unescape(encodeURIComponent(jsonStr)));
+      const syncCode = 'ST-PUNCH:' + b64;
+
+      const box = document.getElementById('codeBox');
+      const area = document.getElementById('syncCodeArea');
+      area.value = syncCode;
+      box.classList.add('open');
+
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(syncCode).then(() => {
+          markExported(items.map(i => i.id));
+          showToast(t('tCopied'));
+        }).catch(() => {
+          area.select();
+          document.execCommand('copy');
+          markExported(items.map(i => i.id));
+          showToast(t('tCopied'));
+        });
+      } else {
+        area.select();
+        document.execCommand('copy');
+        markExported(items.map(i => i.id));
+        showToast(t('tCopied'));
+      }
+    }
+
+    function updateExportCount() {
+      const count = getFilteredPunches().length;
+      document.getElementById('exportCountBadge').textContent = count + (lang === 'en' ? ' punch(es)' : ' بصمة');
+    }
+
+    function applyLang() {
+      document.documentElement.lang = lang;
+      document.documentElement.dir = lang === 'en' ? 'ltr' : 'rtl';
+      document.getElementById('t-title').textContent = t('title');
+      document.getElementById('t-sub').textContent = t('sub');
+      document.getElementById('langBtn').textContent = t('langBtn');
+      document.getElementById('t-quick').textContent = t('quick');
+      document.getElementById('toggleManualBtn').textContent = t('manualToggle');
+      document.getElementById('t-btn-in').textContent = t('btnIn');
+      document.getElementById('t-btn-in-sub').textContent = t('btnInSub');
+      document.getElementById('t-btn-out').textContent = t('btnOut');
+      document.getElementById('t-btn-out-sub').textContent = t('btnOutSub');
+      document.getElementById('t-btn-bout').textContent = t('btnBout');
+      document.getElementById('t-btn-bout-sub').textContent = t('btnBoutSub');
+      document.getElementById('t-btn-bin').textContent = t('btnBin');
+      document.getElementById('t-btn-bin-sub').textContent = t('btnBinSub');
+      document.getElementById('punchNote').placeholder = t('notePh');
+      document.getElementById('t-m-date').textContent = t('mDate');
+      document.getElementById('t-m-time').textContent = t('mTime');
+      document.getElementById('t-m-type').textContent = t('mType');
+      document.getElementById('t-m-note').textContent = t('mNote');
+      document.getElementById('t-m-add').textContent = t('mAdd');
+      document.getElementById('t-export-title').textContent = t('expTitle');
+      document.getElementById('t-exp-file').textContent = t('expFile');
+      document.getElementById('t-exp-copy').textContent = t('expCopy');
+      document.getElementById('t-log-title').textContent = t('logTitle');
+      document.getElementById('t-clear-exp').textContent = t('clearExp');
+      document.getElementById('t-footer').textContent = t('footer');
+      document.getElementById('t-cloud-title').textContent = t('cloudTitle');
+      document.getElementById('toggleCloudBtn').textContent = t('cloudCfgBtn');
+      document.getElementById('t-cloud-sync').textContent = t('cloudSyncBtn');
+      document.getElementById('t-cloud-test').textContent = t('cloudTestBtn');
+      document.getElementById('t-c-save').textContent = t('cloudSaveBtn');
+      document.getElementById('t-c-url').textContent = t('cUrlLbl');
+      document.getElementById('t-c-token').textContent = t('cTokLbl');
+
+      const sel = document.getElementById('exportRange');
+      sel.options[0].text = t('optUnexp');
+      sel.options[1].text = t('optToday');
+      sel.options[2].text = t('opt7');
+      sel.options[3].text = t('optAll');
+    }
+
+    function render() {
+      const list = loadPunches();
+      const today = todayISO();
+
+      // Update live status pill based on today's punches
+      const todayPunches = list.filter(p => p.date === today).sort((a, b) => a.time.localeCompare(b.time));
+      const dot = document.getElementById('statusDot');
+      const stTxt = document.getElementById('statusText');
+      dot.className = 'status-dot';
+      if (todayPunches.length === 0) {
+        stTxt.textContent = t('stNone');
+      } else {
+        const last = todayPunches[todayPunches.length - 1];
+        if (last.type === 'IN' || last.type === 'BREAK_IN') {
+          dot.classList.add('in');
+          stTxt.textContent = t('stIn') + todayPunches[0].time;
+        } else if (last.type === 'BREAK_OUT') {
+          dot.classList.add('break');
+          stTxt.textContent = t('stBreak') + last.time;
+        } else {
+          dot.classList.add('out');
+          stTxt.textContent = t('stOut') + last.time;
+        }
+      }
+
+      updateExportCount();
+
+      // Update Cloud Sync status
+      const cfg = loadCloudConfig();
+      const hasCloud = Boolean(cfg.gistId && cfg.token);
+      const pendingCount = list.filter(p => !p.cloudSynced).length;
+      document.getElementById('cloudStatusTxt').textContent = hasCloud ? t('cloudConnected') : t('cloudNotSet');
+      document.getElementById('cloudQuickActions').style.display = hasCloud ? 'grid' : 'none';
+      document.getElementById('cloudPendingBadge').textContent = hasCloud
+        ? (pendingCount > 0 ? (lang === 'en' ? pendingCount + ' pending' : 'بانتظار الرفع: ' + pendingCount) : (lang === 'en' ? 'All synced ✓' : 'الكل مرفوع ✓'))
+        : '';
+
+      // Group punches by date descending
+      const container = document.getElementById('punchList');
+      if (list.length === 0) {
+        container.innerHTML = '<div class="empty">' + t('empty') + '</div>';
+        return;
+      }
+
+      const byDate = {};
+      list.forEach(p => {
+        if (!byDate[p.date]) byDate[p.date] = [];
+        byDate[p.date].push(p);
+      });
+
+      const dates = Object.keys(byDate).sort((a, b) => b.localeCompare(a));
+      let html = '';
+      dates.forEach(dt => {
+        const items = byDate[dt].sort((a, b) => a.time.localeCompare(b.time));
+        html += '<div class="day-group">';
+        html += '<div class="day-header"><span>📅 ' + dt + (dt === today ? (lang === 'en' ? ' (Today)' : ' (اليوم)') : '') + '</span>';
+        html += '<span class="day-summary">' + items.length + (lang === 'en' ? ' punches' : ' بصمات') + '</span></div>';
+        items.forEach(p => {
+          const bCls = p.type === 'IN' ? 'b-in' : p.type === 'OUT' ? 'b-out' : p.type === 'BREAK_OUT' ? 'b-bout' : 'b-bin';
+          const bLbl = p.type === 'IN' ? t('bIn') : p.type === 'OUT' ? t('bOut') : p.type === 'BREAK_OUT' ? t('bBout') : t('bBin');
+          html += '<div class="punch-item">';
+          html += '<div class="punch-left">';
+          html += '<span class="badge ' + bCls + '">' + bLbl + '</span>';
+          html += '<span class="time-txt">' + p.time + '</span>';
+          if (p.note) html += '<span class="note-txt">— ' + p.note.replace(/</g, '&lt;') + '</span>';
+          if (p.cloudSynced) html += '<span class="b-exp" style="background:#ecfdf5;color:#059669">' + t('cloudSyncedTag') + '</span>';
+          else if (p.exported) html += '<span class="b-exp">' + t('exportedTag') + '</span>';
+          html += '</div>';
+          html += '<button type="button" class="del-btn" onclick="deletePunch(\'' + p.id + '\')" title="Delete">🗑️</button>';
+          html += '</div>';
+        });
+        html += '</div>';
+      });
+      container.innerHTML = html;
+    }
+
+    function tickClock() {
+      const now = new Date();
+      document.getElementById('liveClock').textContent =
+        pad(now.getHours()) + ':' + pad(now.getMinutes()) + ':' + pad(now.getSeconds());
+      const opts = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+      try {
+        document.getElementById('liveDate').textContent = now.toLocaleDateString(lang === 'en' ? 'en-US' : 'ar-EG', opts);
+      } catch (e) {
+        document.getElementById('liveDate').textContent = todayISO();
+      }
+    }
+
+    document.getElementById('langBtn').addEventListener('click', () => {
+      lang = lang === 'en' ? 'ar' : 'en';
+      localStorage.setItem(LANG_KEY, lang);
+      applyLang();
+      tickClock();
+      render();
+    });
+
+    document.getElementById('toggleManualBtn').addEventListener('click', () => {
+      document.getElementById('mDate').value = todayISO();
+      document.getElementById('mTime').value = nowHM();
+      document.getElementById('manualBox').classList.toggle('open');
+    });
+
+    applyLang();
+    tickClock();
+    setInterval(tickClock, 1000);
+    render();
+    window.addEventListener('online', () => syncCloudNow(true));
+    setTimeout(() => syncCloudNow(true), 1500);
+  </script>
+</body>
+</html>
